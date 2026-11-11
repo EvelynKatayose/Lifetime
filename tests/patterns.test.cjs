@@ -1,5 +1,10 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),postcss=require('postcss');
 const {parseHTML}=require('../.sites-runtime/qa/node_modules/linkedom');
+const ts=require('typescript'),ouraExports={};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/oura.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:ouraExports,require:()=>({}),URL});
+for(const origin of ['https://evelyn-health-companion.fun-badge-4372.chatgpt.site','https://evelyn-health-companion.siqicheng429.chatgpt.site'])ouraExports.checkOrigin(new Request(origin+'/api/chat',{method:'POST',headers:{Origin:origin}}));
+for(const origin of ['https://unrelated.chatgpt.site','https://evelyn-health-companion.siqicheng429.chatgpt.site.attacker.example'])assert.throws(()=>ouraExports.checkOrigin(new Request(ouraExports.ORIGIN+'/api/chat',{method:'POST',headers:{Origin:origin}})));
+assert.equal(ouraExports.CALLBACK,'https://evelyn-health-companion.fun-badge-4372.chatgpt.site/oura/callback','registered Oura redirect URI is not silently changed');
 const source=fs.readFileSync('public/patterns.js','utf8'),css=fs.readFileSync('public/patterns.css','utf8');
 assert.doesNotMatch(source,/\bfetch\s*\(|localStorage|sessionStorage|sendBeacon|innerHTML/,'explorer uses local, authorized data and safe DOM text');
 postcss.parse(css);assert.match(css,/max-width:600px/);assert.match(css,/prefers-reduced-motion/);assert.match(css,/forced-colors/);
