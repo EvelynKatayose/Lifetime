@@ -14,6 +14,8 @@ The public demo is available without signing in and uses fictional data. Persona
 
 ## Interface languages
 
+The **See your patterns** data view includes six selectable metrics, 7/30/90-day windows, a draggable daily cursor, an editable record date, and a prior-seven-day personal reference line when at least three prior dates are available. Selecting a day also updates the existing daily detail panels. The chat action only prepares a dated question; it never sends automatically. Missing calendar days break the chart line, and real zero values remain zero. `public/patterns.js` uses only already-authorized data in memory, with no requests or persistence of its own. Run `node tests/patterns.test.cjs` for bilingual interaction and calculation checks.
+
 Open `/health.html` for Chinese or `/health-en.html` for English. The header language switch preserves the current view, and the browser remembers your choice. Both interfaces use the same authenticated account, database and conversation history. Saved personal text stays in its original language. New English-interface chat requests and meal analyses request English output.
 
 English UI assets are generated from `public/health.html`, `public/health.js` and the reviewed dictionary in `scripts/english-translations.json`. Run `npm run ui:english` after changing copy. `npm run dev` and `npm run build` also regenerate them. The generator fails on untranslated Chinese UI strings. Do not edit generated `public/health-en.html` or `public/health-en.js` directly. Validate with `node tests/english.test.cjs` and `node tests/chat.test.cjs`.

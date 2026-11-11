@@ -1,0 +1,40 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),postcss=require('postcss');
+const {parseHTML}=require('../.sites-runtime/qa/node_modules/linkedom');
+const source=fs.readFileSync('public/patterns.js','utf8'),css=fs.readFileSync('public/patterns.css','utf8');
+assert.doesNotMatch(source,/\bfetch\s*\(|localStorage|sessionStorage|sendBeacon|innerHTML/,'explorer uses local, authorized data and safe DOM text');
+postcss.parse(css);assert.match(css,/max-width:600px/);assert.match(css,/prefers-reduced-motion/);assert.match(css,/forced-colors/);
+const apiContext={window:{}};vm.runInNewContext(source,apiContext);const engine=apiContext.window.HealthPatterns;
+assert.equal(engine.validDay('2026-02-31'),false);assert.equal(engine.validDay('2026-11-11'),true);
+const sleep=engine.metrics[0],today='2026-11-11';
+const clean=engine.series({sleep:[{day:today,type:'late_nap',total_sleep_duration:1800},{day:today,type:'long_sleep',total_sleep_duration:25200},{day:today,type:'long_sleep',total_sleep_duration:1},{day:'2026-11-12',type:'long_sleep',total_sleep_duration:36000},{day:'2026-02-31',type:'long_sleep',total_sleep_duration:3600},{day:'2026-11-10',type:'long_sleep',total_sleep_duration:NaN},{day:'2026-11-09',type:'long_sleep',total_sleep_duration:'25200'}]},sleep,today);
+assert.equal(clean.length,1);assert.equal(clean[0].value,7,'seconds convert to hours, naps excluded, duplicate dates deterministic');
+const windows=engine.windowRows(clean,today,7);assert.equal(windows.length,7);assert.equal(windows[0].value,null);assert.equal(windows.at(-1).value,7);assert.equal(engine.statistics(windows).mean,7);assert.equal(engine.statistics([{value:null}]).mean,null);assert.equal(engine.statistics([{value:0},{value:null}]).mean,0,'real zero must remain zero');
+const prior=engine.baseline([{day:'2026-11-03',value:1000},{day:'2026-11-04',value:2},{day:'2026-11-10',value:4},{day:today,value:999},{day:'2026-11-12',value:999}],today);assert.equal(prior.mean,3);assert.equal(prior.count,2,'baseline excludes selected/future/out-of-window dates');
+const tick=()=>new Promise(resolve=>setTimeout(resolve,5));
+async function run(english){
+ const {window}=parseHTML(fs.readFileSync(english?'public/health-en.html':'public/health.html','utf8')),{document}=window;
+ const day=i=>new Date(Date.parse(today)-i*86400000).toISOString().slice(0,10),data={sleep:[],daily_readiness:[],daily_activity:[],daily_stress:[]};
+ for(let i=0;i<14;i++){if(i!==3)data.sleep.push({day:day(i),type:'long_sleep',total_sleep_duration:(7+i/10)*3600,average_hrv:30+i,average_heart_rate:60+i});data.daily_readiness.push({day:day(i),score:70+i});data.daily_activity.push({day:day(i),steps:i===0?0:5000+i});data.daily_stress.push({day:day(i),stress_high:0});}
+ let snapshot={data,day:today,today,rangeDays:30},questions=[],selections=[],requested=[],rejectRange=false;
+ const bridge={snapshot:()=>snapshot,selectDate(day){selections.push(day);snapshot={...snapshot,day};window.HealthPatternsController.update(snapshot);},prompt:q=>questions.push(q),async ensureRange(days){requested.push(days);if(rejectRange)throw Error('test offline');snapshot={...snapshot,rangeDays:days,data:{...data}};window.HealthPatternsController.update(snapshot);}};
+ vm.runInNewContext(source,{window,document,console,Intl,Date});window.HealthPatterns.mount(bridge);
+ const $=id=>document.getElementById(id),root=$('patterns-explorer');
+ assert.ok(root);assert.equal(document.querySelectorAll('#patterns-explorer').length,1);window.HealthPatterns.mount(bridge);assert.equal(document.querySelectorAll('#patterns-explorer').length,1,'mount is idempotent');
+ assert.equal(document.querySelectorAll('[data-pattern-metric]').length,6);assert.equal($('patterns-coverage').textContent,'6 / 7');assert.match($('patterns-focus-value').textContent,/7/);assert.equal($('patterns-date').value,today);
+ const graph=$('patterns-graph').querySelector('svg');assert.ok(graph);assert.equal(graph.querySelectorAll('path.patterns-line').length,2,'missing calendar days break the line instead of inventing continuity');
+ const slider=$('patterns-scrubber');slider.value='3';slider.oninput();assert.equal(selections.at(-1),day(3));assert.equal($('patterns-graph').querySelector('svg'),graph,'scrubbing preserves the active pointer target');assert.equal($('patterns-ask').disabled,true);assert.equal($('patterns-selected-point').getAttribute('visibility'),'hidden');assert.match($('patterns-focus-value').textContent,/—/);assert.ok($('patterns-delta').textContent.includes(english?'No record':'没有记录'));
+ document.querySelector('[data-pattern-metric="hrv"]').click();assert.equal(document.querySelector('[data-pattern-metric="hrv"]').getAttribute('aria-pressed'),'true');assert.match($('patterns-focus-metric').textContent,/HRV/);
+ $('patterns-date').value=today;$('patterns-date').onchange();assert.match($('patterns-focus-value').textContent,/30/);assert.equal($('patterns-ask').disabled,false);
+ $('patterns-compare').click();assert.equal($('patterns-compare').getAttribute('aria-pressed'),'true');assert.equal($('patterns-baseline').getAttribute('visibility'),'visible');
+ $('patterns-ask').click();assert.equal(questions.length,1);assert.ok(questions[0].includes(today));assert.ok(questions[0].includes('HRV'));assert.equal(/\p{Script=Han}/u.test(questions[0]),!english,'chat prompt follows the current interface language');
+ document.querySelector('[data-pattern-metric="steps"]').click();assert.match($('patterns-focus-value').textContent,/^0/,'zero steps is not treated as missing');document.querySelector('[data-pattern-metric="stress"]').click();assert.match($('patterns-focus-value').textContent,/^0/);
+ $('patterns-date').value='2026-11-12';$('patterns-date').onchange();assert.equal(selections.at(-1),today,'future dates do not select unavailable future records');
+ document.querySelector('[data-pattern-range="30"]').click();await tick();assert.equal($('patterns-scrubber').max,29);assert.equal(requested.length,0,'already-loaded window needs no extra request');
+ rejectRange=true;document.querySelector('[data-pattern-range="90"]').click();await tick();assert.deepEqual(requested,[90]);assert.equal(document.querySelector('[data-pattern-range="30"]').getAttribute('aria-pressed'),'true');assert.ok($('patterns-status').textContent.includes(english?'could not':'没有读到'),'range error is visible and previous period remains selected');
+ rejectRange=false;document.querySelector('[data-pattern-range="90"]').click();await tick();assert.equal($('patterns-scrubber').max,89);assert.equal(document.querySelector('[data-pattern-range="90"]').getAttribute('aria-pressed'),'true');assert.match($('patterns-coverage').textContent,/14 \/ 90/);
+ const noRows={...snapshot,data:{},day:today};window.HealthPatternsController.update(noRows);assert.ok(document.querySelector('.patterns-empty'));assert.equal($('patterns-ask').disabled,true);assert.equal($('patterns-latest').disabled,true);assert.equal($('patterns-coverage').textContent,'0 / 90');assert.doesNotMatch(root.textContent,/NaN|Infinity/);
+ assert.ok($('data-panels'));assert.ok($('raw-resource'));assert.ok($('patterns-detail-date').textContent.includes('2026'));assert.ok($('patterns-scrubber').getAttribute('aria-valuetext'));
+ if(english)assert.equal(/\p{Script=Han}/u.test(root.textContent),false,'all explorer text is English in the English interface');
+ const html=fs.readFileSync(english?'public/health-en.html':'public/health.html','utf8');assert.ok(html.indexOf('patterns.js?v=1')<html.indexOf(english?'health-en.js?v=4':'health.js?v=11'),'module loads before application bridge');
+}
+(async()=>{await run(false);await run(true);assert.doesNotMatch(fs.readFileSync('public/demo.html','utf8'),/patterns\.js/,'public fictional preview is unchanged');console.log('Passed: bilingual patterns explorer, strict dates/units, missing-day gaps, real zeroes, prior-day baselines, metric switching, stable graph scrubbing, date selection, context-only chat handoff, range expansion/error recovery, empty states and no network/storage.');})().catch(error=>{console.error(error);process.exit(1);});
