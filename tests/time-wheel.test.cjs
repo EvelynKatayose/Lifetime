@@ -10,8 +10,8 @@ for(const lang of ['en','zh-CN']) test(lang+' date/time/duration wheels keep nat
  const done=()=>click(q('.lt-time-apply')), cancel=()=>click(q('.lt-time-cancel'));
  let changes=0;q('#date').addEventListener('change',()=>changes++);
  click(trigger('#date'));choose('mo',2);assert.equal(q('.lt-time-track[data-part=d]').getAttribute('aria-valuenow'),'29');assert.equal(q('#date').value,'2028-01-31');done();assert.equal(q('#date').value,'2028-02-29');assert.equal(changes,1);
- click(trigger('#meal'));choose('h',19);choose('m',45);cancel();assert.equal(q('#meal').value,'2028-01-02T08:00');
- click(trigger('#meal'));choose('h',19);choose('m',45);done();assert.equal(q('#meal').value,'2028-01-02T19:45');
+ click(q('#meal').closest('.lt-time-field').querySelectorAll('.lt-time-trigger')[1]);choose('h',19);choose('m',45);cancel();assert.equal(q('#meal').value,'2028-01-02T08:00');
+ click(q('#meal').closest('.lt-time-field').querySelectorAll('.lt-time-trigger')[1]);choose('h',19);choose('m',45);done();assert.equal(q('#meal').value,'2028-01-02T19:45');
  click(trigger('#rest'));choose('m',10);assert.equal(q('.lt-time-track[data-part=s]').getAttribute('aria-valuemax'),'0');done();assert.equal(q('#rest').value,'600');
  click(trigger('#reps'));choose('s',42);done();assert.equal(q('#reps').value,'0:42');
  const input=document.createElement('input');input.id='dynamic';input.type='date';input.value='2028-01-02';document.body.append(input);window.LifetimeTimeWheel.refresh();assert.ok(trigger('#dynamic'));

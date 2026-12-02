@@ -20,3 +20,20 @@
 .lt-time-field:has(.lt-time-panel){z-index:2}
 .grid-two:has(>.lt-time-field .lt-time-panel),.wo-form-grid:has(>.lt-time-field .lt-time-panel){row-gap:12px}
 .grid-two>.lt-time-field:has(.lt-time-panel),.wo-form-grid>.lt-time-field:has(.lt-time-panel){grid-column:1/-1}
+
+/* Keep the label and date/time chips on the same row, like Calendar. */
+.lt-time-field:has(.lt-time-original){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px}
+.lt-time-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;min-width:0}
+.lt-time-field:not(:has(.lt-time-original)) .lt-time-chips{justify-content:flex-start}
+.lt-time-field .lt-time-trigger{border:0;border-radius:14px;font-weight:520;min-height:35px}
+.lt-time-trigger[aria-expanded=true]{background:var(--line,#e4e7e9)}
+.lt-time-panel{grid-column:1/-1;border:0;border-radius:0;border-top:1px solid var(--line,#e4e7e9);background:transparent;padding:4px 0 8px}
+.lt-time-wheels{position:relative;justify-content:center;flex-wrap:nowrap;gap:5px;padding-inline:8px}
+.lt-time-wheels::before{position:absolute;content:"";left:0;right:0;top:85px;height:38px;border-radius:999px;background:var(--surface-soft,#edf0f6);pointer-events:none}
+.lt-time-column{flex:0 1 82px}
+.lt-time-column small{height:9px;line-height:9px;padding:0}
+.lt-time-track{height:190px;background:none;mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent)}
+.lt-time-track::before,.lt-time-track::after{height:76px}
+.lt-time-number{font-size:20px;opacity:.52}
+.lt-time-number.is-selected{font-weight:550}
+.lt-time-bar strong{visibility:hidden}

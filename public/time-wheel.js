@@ -54,13 +54,13 @@ function options(part,state,input){
   return [0,state.m*60>=state.cap?0:Math.min(59,state.cap-state.m*60)];
 }
 function close(refocus=false){if(!open)return;const old=open;open=null;old.panel.remove();old.trigger.setAttribute('aria-expanded','false');if(refocus)old.trigger.focus();}
-function launch(input,trigger,name,host){
-  if(open?.input===input){close(true);return;}
+function launch(input,trigger,name,host,mode){
+  if(open?.trigger===trigger){close(true);return;}
   close();
   const state=read(input), initial=input.value, panel=el('div','lt-time-panel'), bar=el('div','lt-time-bar'), title=el('strong','',name), cancel=button('lt-time-cancel',L('取消','Cancel')), apply=button('lt-time-apply',L('完成','Done'));
   panel.setAttribute('role','group');panel.setAttribute('aria-label',name);bar.append(cancel,title,apply);panel.append(bar);host.append(panel);
   const row=el('div','lt-time-wheels');panel.append(row);trigger.setAttribute('aria-expanded','true');open={input,panel,trigger};
-  const parts=state.kind==='duration'?['m','s']:state.kind==='time'?['h','m']:state.kind==='date'?['y','mo','d']:['y','mo','d','h','m'];
+  const parts=mode==='date'?['y','mo','d']:mode==='time'?['h','m']:state.kind==='duration'?['m','s']:state.kind==='time'?['h','m']:state.kind==='date'?['y','mo','d']:['y','mo','d','h','m'];
   const labels={y:L('年','Year'),mo:L('月','Month'),d:L('日','Day'),h:L('小时','Hours'),m:L('分钟','Minutes'),s:L('秒','Seconds')};
   const names={};
   function redraw(){
@@ -109,7 +109,7 @@ function launch(input,trigger,name,host){
     }
     close(true);
     if(initial!==value){input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}
-    if(input.isConnected)trigger.textContent=display(input);
+    if(input.isConnected)refresh();
   };
   redraw();
   // Move focus without scrolling the surrounding form to a selected option.
@@ -119,32 +119,37 @@ function attach(input){
   if(memo.has(input)||input.hidden)return;
   const label=input.closest('label'), name=label?.textContent.trim()||input.getAttribute('aria-label')||L('时间','Time');
   const host=el('div','lt-time-field');
-  const trigger=button('lt-time-trigger',display(input));
+  const dateTime=input.type==='datetime-local';
+  const chips=el('div','lt-time-chips');
+  const trigger=button('lt-time-trigger',display(input)), clock=dateTime?button('lt-time-trigger',''):null;
+  if(clock){clock.setAttribute('aria-expanded','false');clock.setAttribute('aria-label',name+' · '+L('时间','Time'));}
+  const labelChips=()=>{trigger.textContent=clock?display(input).split(' · ')[0]:display(input);if(clock)clock.textContent=timeValue(read(input));};
   trigger.setAttribute('aria-expanded','false');
-  trigger.setAttribute('aria-label',name+(input.hasAttribute('data-lt-duration-text')?' · '+L('选时长','Set duration'):''));
+  trigger.setAttribute('aria-label',name+(input.hasAttribute('data-lt-duration-text')?' · '+L('选时长','Set duration'):dateTime?' · '+L('日期','Date'):''));
   const source=label||input;
   if(!source.parentNode)return;
-  source.before(host);host.append(source,trigger);
+  source.before(host);chips.append(trigger);if(clock)chips.append(clock);host.append(source,chips);
   if(!input.hasAttribute('data-lt-duration-text')){
     input.classList.add('lt-time-original');input.tabIndex=-1;input.setAttribute('aria-hidden','true');
     if(label){label.classList.add('lt-time-caption');label.addEventListener('click',e=>{if(e.target===input||input.disabled)return;e.preventDefault();trigger.click();});}
   }
-  memo.set(input,{trigger});
-  trigger.onclick=()=>{if(input.disabled)return;trigger.textContent=display(input);launch(input,trigger,name,host);};
-  input.addEventListener('change',()=>{trigger.textContent=display(input);});
+  memo.set(input,{trigger,clock,labelChips});
+  trigger.onclick=()=>{if(!input.disabled)launch(input,trigger,name,host,clock?'date':null);};
+  if(clock)clock.onclick=()=>{if(!input.disabled)launch(input,clock,name,host,'time');};
+  input.addEventListener('change',labelChips);labelChips();
 }
 function refresh(){
   if(open&&(!open.input.isConnected||open.input.closest('dialog:not([open])')))close();
   for(const input of document.querySelectorAll(selector)){
-    attach(input);const trigger=memo.get(input)?.trigger;
-    if(trigger){trigger.disabled=input.disabled;trigger.textContent=display(input);}
+    attach(input);const item=memo.get(input);
+    if(item){item.trigger.disabled=input.disabled;if(item.clock)item.clock.disabled=input.disabled;item.labelChips();}
   }
 }
 let queued=false;
 function request(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;refresh();});}
 refresh();
 new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'?r.target.matches(selector)||r.target.tagName==='DIALOG':Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches(selector)||n.querySelector(selector)))||Array.from(r.removedNodes).some(n=>n.nodeType===1&&n.contains(open?.input))))request();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['value','min','max','disabled','open']});
-document.addEventListener('click',e=>{if(open&&!open.panel.contains(e.target)&&!open.trigger.contains(e.target)&&!e.target.closest('.lt-time-caption'))close();});
+document.addEventListener('click',e=>{if(open&&!e.target.closest('.lt-time-chips')&&!open.panel.contains(e.target)&&!open.trigger.contains(e.target)&&!e.target.closest('.lt-time-caption'))close();});
 document.addEventListener('focusin',e=>{const item=memo.get(e.target);if(item&&e.target.classList.contains('lt-time-original'))item.trigger.focus();});
 window.LifetimeTimeWheel={refresh};
 })();

@@ -8,7 +8,7 @@ assert.doesNotMatch(source,/\bfetch\s*\(|localStorage|sessionStorage/,'presentat
 async function run(english){
  const page=fs.readFileSync(english?'public/health-en.html':'public/health.html','utf8'),{window}=parseHTML(page),{document}=window;
  const styles=[...document.querySelectorAll('link[rel="stylesheet"]')].map(s=>s.getAttribute('href'));
- assert.ok(styles.includes('/apple-ui.css?v=1'));assert.equal(styles.at(-1),'/daylume.css?v=2');assert.match(page,/care\.js\?v=5/);assert.match(page,/apple-ui\.js\?v=2/);assert.equal(document.querySelector('.living-orb'),null);
+ assert.ok(styles.includes('/apple-ui.css?v=1'));assert.ok(styles.indexOf('/daylume.css?v=2')>styles.indexOf('/apple-ui.css?v=1'));assert.ok(styles.includes('/time-wheel.css?v=2'));assert.match(page,/care\.js\?v=6/);assert.match(page,/apple-ui\.js\?v=2/);assert.equal(document.querySelector('.living-orb'),null);
  const foodInput=document.getElementById('chat-image'),label=foodInput.parentElement;let photoClicks=0;label.addEventListener('click',()=>photoClicks++);
  const context={window,document,MutationObserver:window.MutationObserver,console};vm.createContext(context);vm.runInContext(source,context);await tick();
  assert.ok(document.querySelector('.brand-mark img[src="/icons/lifetime-sky.svg"]'));assert.ok(document.querySelector('.welcome-orb img[src="/icons/lifetime-sky.svg"]'));assert.ok(document.getElementById('latest-heart').querySelector('.vital-label svg'));

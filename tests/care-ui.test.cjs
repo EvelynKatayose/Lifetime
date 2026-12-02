@@ -33,12 +33,13 @@ async function run(english){
  const dateSlider=document.getElementById('control-date-slider');assert.equal(dateSlider.value,'6');dateSlider.value='0';dateSlider.oninput();assert.equal(document.querySelector('.control-dial-copy strong').textContent,'60');document.querySelector('[data-care="metric"][data-metric="sleep"]').click();assert.equal(document.querySelector('.control-dial-copy strong').textContent,'70');assert.equal(document.querySelector('.care-planet'),null);
  document.querySelector('[data-care="slide"][data-direction="1"]').click();assert.equal(document.getElementById('care-rail').lastScroll,280);
  document.querySelector('[data-care="edit-med"]').click();assert.equal(document.getElementById('care-med-name').value,medication.name);document.querySelectorAll('[name="care-weekday"]').forEach(el=>el.checked=true);document.getElementById('care-med-name').value='Updated by user';
+ const repeat=document.getElementById('care-med-repeat');assert.equal(repeat.hasAttribute('open'),false);assert.equal(repeat.querySelectorAll('.care-days-picker input').length,7);const lastDay=repeat.querySelector('input[value="6"]');lastDay.checked=false;lastDay.dispatchEvent(new window.Event('change',{bubbles:true}));assert.match(document.getElementById('care-repeat-value').textContent,/6/);lastDay.checked=true;
  const times=()=>document.getElementById('care-med-time-list');
  assert.equal(times().querySelector('.care-time-chip').textContent,'08:00');
  times().querySelector('.care-time-chip').click();
  const hours=times().querySelector('[data-part="hour"]'),minutes=times().querySelector('[data-part="minute"]');
  assert.equal(hours.getAttribute('aria-valuenow'),'8');
- minutes.scrollTop=25*44;minutes.dispatchEvent(new window.Event('scroll'));
+ minutes.scrollTop=25*34;minutes.dispatchEvent(new window.Event('scroll'));
  hours.querySelector('[data-value="9"]').click();
  assert.equal(times().querySelector('.care-time-chip').textContent,'09:25');
  document.querySelector('[data-time-action="add"]').click();
