@@ -44,7 +44,7 @@ Private Oura dashboard with encrypted per-user health records, date-based metric
 
 - `DATA_ENCRYPTION_KEY`: existing 32-byte AES-GCM key, managed as a Sites secret. Preserve it across deployments; rotating it requires data migration.
 - `OPENAI_API_KEY`: missing until configured through the OpenAI Developers plugin workflow. Chat returns a clear 503 until available; it never simulates model replies.
-- `OPENAI_MODEL`: optional, defaults to `gpt-5-mini`.
+- `OPENAI_MODEL`: optional, defaults to `gpt-6.2-astra` for chat, meal analysis, and weekly plans.
 
 Oura credentials are entered by the signed-in owner on the private settings page, then encrypted in D1. Never commit secrets. No Oura authorization or production model calls are performed by automated tests.
 

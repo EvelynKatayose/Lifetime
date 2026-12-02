@@ -8,7 +8,7 @@ for(const name of pages)test(name+' uses the same light/dark preference',()=>{
  vm.runInNewContext(source,{window,document});
  const root=document.documentElement, control=document.querySelector('[data-theme-toggle],#theme-toggle');
  assert.ok(control,name);
- assert.ok(document.querySelector('script[src="/theme.js?v=1"]'));assert.ok(document.querySelector('link[href="/theme.css?v=1"]'));
+ assert.ok(document.querySelector('script[src="/theme.js?v=1"]'));assert.ok(document.querySelector('link[href^="/theme.css?v="]'));
  assert.equal(root.dataset.theme,'dark');
  pref.matches=false;pref.change();assert.equal(root.dataset.theme,'light');
  const click=()=>control.dispatchEvent(new window.Event('click',{bubbles:true}));

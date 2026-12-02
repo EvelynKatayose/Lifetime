@@ -55,7 +55,8 @@
   const pickerLabel=el('label','patterns-date-label',L('选择日期','Choose date')),picker=document.createElement('input');picker.type='date';picker.id='patterns-date';picker.max=snapshot.today;picker.onchange=()=>select(picker.value);pickerLabel.append(picker);
   const latest=button(L('最近一次记录 ↗','Latest recorded day ↗'),'patterns-latest',()=>{const last=points.at(-1);if(last)select(last.day);});latest.id='patterns-latest';
   const ask=button(L('聊聊这一天 ↗','Talk about this day ↗'),'patterns-ask',()=>{const value=rows.find(p=>p.day===selected)?.value;if(!Number.isFinite(value))return;bridge.prompt(english?`I'm looking at ${selected}. My ${label(metric)} is ${number(value)} ${unit(metric)}. Please compare it with my dated records from ${rows[0].day} to ${rows.at(-1).day}. What stands out, and what is one practical next step? Be clear about missing data; do not infer a diagnosis.`:`我在看 ${selected}，${label(metric)}是 ${number(value)} ${unit(metric)}。请结合 ${rows[0].day} 到 ${rows.at(-1).day} 的实际记录，简短解释一个值得注意的变化和一个可行的小行动。请说明缺失数据，不做诊断。`);});ask.id='patterns-ask';
-  focus.append(badge,dateText,metricName,valueText,delta,pickerLabel,latest,ask);body.append(plot,focus);
+  const dateRow=el('div','patterns-date-row');dateRow.append(pickerLabel);
+  focus.append(badge,dateText,metricName,valueText,delta,latest,ask,dateRow);body.append(plot,focus);
   const stats=el('div','patterns-stats');for(const [id,title] of [['mean',L('期间均值','WINDOW AVERAGE')],['coverage',L('有效记录','RECORDED DAYS')],['source',L('数据口径','DATA SOURCE')]]){const card=el('div');card.append(el('small','',title));const value=el('strong');value.id='patterns-'+id;card.append(value);stats.append(card);}
   const status=el('p','patterns-status');status.id='patterns-status';status.setAttribute('role','status');panel.append(top,cards,body,stats,status);
   const filters=page.querySelector('.chips');page.insertBefore(panel,filters||$('data-panels'));
