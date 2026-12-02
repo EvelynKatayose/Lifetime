@@ -1,7 +1,7 @@
 {
   "id": "/health.html",
-  "name": "Health Care Agent",
-  "short_name": "Health Care Agent",
+  "name": "Lifetime",
+  "short_name": "Lifetime",
   "lang": "zh-CN",
   "start_url": "/health.html?source=homescreen",
   "scope": "/",
@@ -10,13 +10,13 @@
   "theme_color": "#f5f5fa",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "/icons/lifetime-sky-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/icons/lifetime-sky-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

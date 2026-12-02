@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 200 200"><defs>
+<linearGradient id="bg" x1=".1" y1="0" x2=".83" y2="1"><stop stop-color="#80c5ff"/><stop offset=".48" stop-color="#4a9cf3"/><stop offset="1" stop-color="#2a71ca"/></linearGradient>
+<radialGradient id="lit" cx=".15" cy=".02" r=".9"><stop stop-color="#d5efff" stop-opacity=".48"/><stop offset="1" stop-color="#94d0ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="glass" x1=".04" y1="0" x2=".98" y2=".76"><stop stop-color="#fff" stop-opacity=".87"/><stop offset=".24" stop-color="#d9fff7" stop-opacity=".6"/><stop offset=".59" stop-color="#94eadd" stop-opacity=".31"/><stop offset="1" stop-color="#ddfff5" stop-opacity=".78"/></linearGradient>
+<linearGradient id="edge" x2=".83" y2="1"><stop stop-color="#fff" stop-opacity=".97"/><stop offset=".48" stop-color="#b2f8eb" stop-opacity=".39"/><stop offset="1" stop-color="#b4f7f1" stop-opacity=".86"/></linearGradient>
+<linearGradient id="sand" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#fff8dc"/><stop offset=".62" stop-color="#ffd990"/><stop offset="1" stop-color="#eab46d"/></linearGradient>
+<linearGradient id="cap" x2="0" y2="1"><stop stop-color="#fffef1"/><stop offset="1" stop-color="#bfece0"/></linearGradient>
+<clipPath id="inside"><path d="M67 50h66c0 17-6 30-19 42-5 5-5 11 0 16 13 12 19 25 19 42H67c0-17 6-30 19-42 5-5 5-11 0-16-13-12-19-25-19-42Z"/></clipPath>
+<filter id="objectShadow" x="-30%" y="-25%" width="160%" height="170%"><feDropShadow dx="2" dy="9" stdDeviation="7" flood-color="#003242" flood-opacity=".42"/></filter>
+</defs><path d="M79 0C19 0 0 19 0 79v42c0 60 19 79 79 79h42c60 0 79-19 79-79V79c0-60-19-79-79-79Z" fill="url(#bg)"/><path d="M79 0C19 0 0 19 0 79v42c0 60 19 79 79 79h42c60 0 79-19 79-79V79c0-60-19-79-79-79Z" fill="url(#lit)" stroke="#e1f3ff" stroke-opacity=".26"/>
+<g filter="url(#objectShadow)">
+<path d="M67 50h66c0 17-6 30-19 42-5 5-5 11 0 16 13 12 19 25 19 42H67c0-17 6-30 19-42 5-5 5-11 0-16-13-12-19-25-19-42Z" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.6"/>
+<g clip-path="url(#inside)">
+<path d="M70 70c10-4 21-4 30 1 12 5 22 5 31 1v12l-22 17h-13c-5-10-16-17-26-25Z" fill="url(#sand)"/>
+<path d="M101 102c1 0 1.7 1 1.7 2v21c0 1-.7 2-1.7 2s-1.7-1-1.7-2v-21c0-1 .7-2 1.7-2Z" fill="#ffe7ae"/>
+<path d="M65 148c13-3 24-17 35-18 11-1 23 11 37 17v7H65Z" fill="url(#sand)"/>
+<path d="M74 56c2 13 7 22 13 29m-5 35c-4 6-7 12-8 17" fill="none" stroke="#fff" stroke-opacity=".55" stroke-linecap="round" stroke-width="3"/>
+</g>
+<rect x="61" y="43" width="78" height="11" rx="5.5" fill="url(#cap)"/>
+<rect x="61" y="146" width="78" height="11" rx="5.5" fill="url(#cap)"/>
+</g></svg>

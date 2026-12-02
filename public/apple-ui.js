@@ -41,7 +41,7 @@
  function decorate(root=document){
   if(!root)return;
   const nodes=[...(root.matches?.(selectors)?[root]:[]),...(root.querySelectorAll?.(selectors)||[])];
-  for(const el of nodes){const name=nameFor(el);if(el.dataset.uiIcon!==name||!el.querySelector('svg.ui-symbol')){el.dataset.uiIcon=name;el.innerHTML=markup(name);}}
+  for(const el of nodes){if(el.classList.contains('daylume-mark'))continue;const name=nameFor(el);if(el.dataset.uiIcon!==name||!el.querySelector('svg.ui-symbol')){el.dataset.uiIcon=name;el.innerHTML=markup(name);}}
  }
  function navigation(){for(const button of document.querySelectorAll('nav button')){if(button.classList.contains('active'))button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}}
  function appearance(){const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=document.body.classList.contains('dark')?'#101014':'#f5f5fa';decorate(document.getElementById('theme-toggle'));}

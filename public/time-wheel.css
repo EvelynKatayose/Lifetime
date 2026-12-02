@@ -1,0 +1,22 @@
+/* Layout keeps the current LifeTime theme and leaves native fields as a no-JS fallback. */
+.lt-time-field{min-width:0;display:grid;gap:6px;align-content:start;position:relative}
+.lt-time-field .lt-time-caption{margin:0;cursor:pointer}
+.lt-time-field .lt-time-original{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;opacity:0;pointer-events:none;clip-path:inset(50%);margin:0!important}
+.lt-time-field .lt-time-trigger{justify-self:start;border:1px solid var(--line,#dedfe4);border-radius:10px;padding:7px 12px;background:var(--surface-soft,#f3f5fa);color:var(--text,#202632);font:inherit;font-weight:650;font-variant-numeric:tabular-nums;min-height:36px;white-space:normal}
+.lt-time-trigger[aria-expanded=true]{color:var(--accent,#365e9b);border-color:currentColor}
+.lt-time-panel{position:relative;z-index:2;min-width:0;padding:8px;border:1px solid var(--line,#e4e6ec);border-radius:16px;color:var(--text,#202632);background:var(--surface,#fff)}
+.lt-time-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px;margin-bottom:4px}
+.lt-time-bar strong{text-align:center;font-size:13px;overflow-wrap:anywhere}
+.lt-time-panel .lt-time-bar button{padding:5px;border:0;color:var(--accent,#365e9b);background:none;font:inherit;font-size:13px}
+.lt-time-panel .lt-time-bar .lt-time-apply{font-weight:750}
+.lt-time-wheels{display:flex;align-items:flex-start;justify-content:center;gap:2px;min-width:0;flex-wrap:wrap}
+.lt-time-column{flex:1 0 43px;min-width:0;text-align:center}
+.lt-time-column small{display:block;font-size:11px;color:var(--muted,#626773);padding-block:2px}
+.lt-time-track{position:relative;height:114px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;scroll-snap-type:y mandatory;border-radius:9px;background:linear-gradient(to bottom,transparent 38px,var(--surface-soft,#edf0f6) 38px,var(--surface-soft,#edf0f6) 76px,transparent 76px);background-attachment:local;background-attachment:scroll}
+.lt-time-track::-webkit-scrollbar{display:none}
+.lt-time-track::before,.lt-time-track::after{content:'';display:block;height:38px}
+.lt-time-number{display:flex;align-items:center;justify-content:center;height:38px;scroll-snap-align:center;cursor:pointer;font-size:16px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--muted,#626773);opacity:.64}
+.lt-time-number.is-selected{color:var(--text,#202632);opacity:1;font-weight:750}
+.lt-time-field:has(.lt-time-panel){z-index:2}
+.grid-two:has(>.lt-time-field .lt-time-panel),.wo-form-grid:has(>.lt-time-field .lt-time-panel){row-gap:12px}
+.grid-two>.lt-time-field:has(.lt-time-panel),.wo-form-grid>.lt-time-field:has(.lt-time-panel){grid-column:1/-1}

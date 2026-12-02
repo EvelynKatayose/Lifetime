@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="tile" x1="40" y1="0" x2="470" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#e9eff9"/>
+    </linearGradient>
+    <linearGradient id="loop" x1="116" y1="192" x2="398" y2="326" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4569bc"/><stop offset=".48" stop-color="#274486"/><stop offset="1" stop-color="#597bc7"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="181" y1="197" x2="343" y2="317" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6989d3" stop-opacity="0"/><stop offset=".26" stop-color="#718ed4"/><stop offset=".55" stop-color="#91a8e1"/><stop offset=".78" stop-color="#6889d0"/><stop offset="1" stop-color="#5476c2" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0h512v512H0z" fill="url(#tile)"/>
+  <path d="M256 256C215 211 198 191 169 191c-39 0-65 28-65 65s26 65 65 65c29 0 46-20 87-65s58-65 87-65c39 0 65 28 65 65s-26 65-65 65c-29 0-46-20-87-65Z" fill="none" stroke="url(#loop)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M168 191c31 0 49 22 88 65s58 65 87 65" fill="none" stroke="url(#fold)" stroke-width="42" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,17 @@
+/* Local-only draft check-in. Nothing is sent or saved until the user sends a chat. */
+(()=>{'use strict';
+ const en=document.documentElement.lang==='en',L=(zh,english)=>en?english:zh;
+ let energy='',minutes='15',focus='movement';
+ function buildPrompt(){const day=document.getElementById('day')?.value||'';return L(`我想聊聊${day}的${focus==='food'?'饮食':'运动'}安排。${energy?'我现在的感受是'+energy+'。':''}我有${minutes}分钟。请先区分这一天实际有的记录和缺失数据，不要把计划当成已经完成。给我一个可调整的建议；若缺少关键背景，一次只问一个问题。`, `Help me plan ${focus==='food'?'a meal':'movement'} for ${day}. ${energy?'Right now I feel '+energy+'. ':''}I have ${minutes} minutes. Distinguish recorded data from missing data, and plans from completed activities. Suggest one flexible option; if essential context is missing, ask one question at a time.`);}
+ function followups(messages){const last=[...messages].reverse().find(m=>m.role==='user')?.text||'';const food=/meal|food|eat|lunch|dinner|饮食|饭|吃|餐/i.test(last),move=/workout|exercise|walk|movement|运动|训练|散步/i.test(last);return food?[[L('换一种食材','Swap an ingredient'),L('我想换掉其中一种食材，先问我想换什么，再考虑我已提供的过敏和偏好。','I want to swap an ingredient. Ask which one first, and respect the allergies and preferences I already shared.')],[L('按实际份量调整','Adjust the portion'),L('先问我实际吃了多少，再估算；不要把计划的份量当成已吃的。','Ask how much I actually ate before estimating; do not treat planned portions as consumed.')]]:move?[[L('今天没那么多时间','Less time today'),L('我今天时间不够，先问我有几分钟，再帮我缩短刚才的安排。','I have less time today. Ask how many minutes I have, then shorten that plan.')],[L('换成轻松一点的','Make it gentler'),L('刚才的运动我想换成更轻松的选择，不需要追求消耗热量。','Make that activity gentler; calorie burn is not my priority.')]]:[[L('先听我说','Just listen'),L('我现在不需要建议，先听我说。','I do not need advice right now. Please just listen.')],[L('依据是什么？','What is this based on?'),L('刚才哪些是我的实际记录，哪些是推测？请标清日期。','Which parts are from my records and which are inferences? Include the dates.')]];}
+ window.ConversationCoach={buildPrompt,followups};
+ const hero=document.querySelector('.hero');if(!hero)return;
+ const box=document.createElement('article');box.className='card conversation-coach';
+ const title=document.createElement('h2');title.textContent=L('先从你今天的感受开始','Start with how you feel');box.append(title);
+ const note=document.createElement('p');note.className='muted';note.textContent=L('只作为聊天草稿，不会自动记入健康记录。','A chat draft only. This does not automatically become a health record.');box.append(note);
+ function select(label,options,value,change){const el=document.createElement('label');el.textContent=label;const input=document.createElement('select');for(const [v,t]of options){const o=document.createElement('option');o.value=v;o.textContent=t;input.append(o);}input.value=value;input.onchange=()=>change(input.value);el.append(input);box.append(el);}
+ select(L('此刻感觉','Right now'),[['',L('还不确定','Not sure yet')],[L('疲惫','tired'),L('有点累','A little tired')],[L('还好','okay'),L('还好','Okay')],[L('精力不错','energetic'),L('精力不错','Energetic')]],energy,v=>energy=v);
+ select(L('聊什么','Focus'),[['movement',L('运动','Movement')],['food',L('饮食','Food')]],focus,v=>focus=v);
+ select(L('能用多久','Time available'),[['5',L('5 分钟','5 minutes')],['15',L('15 分钟','15 minutes')],['30',L('30 分钟','30 minutes')]],minutes,v=>minutes=v);
+ const ask=document.createElement('button');ask.type='button';ask.textContent=L('一起调整 →','Let’s adapt it →');ask.onclick=()=>window.HealthCareBridge?.prompt(buildPrompt());box.append(ask);hero.after(box);
+})();

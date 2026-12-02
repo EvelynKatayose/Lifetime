@@ -1,4 +1,4 @@
-# Health Care Agent
+# Lifetime
 
 A mobile-first personal health companion that brings Oura records, meal tracking, mood journals, conversations, and daily care plans together.
 
@@ -13,6 +13,22 @@ The previous hosting URL redirects to the canonical URL above. The registered Ou
 ## Public preview and private workspace
 
 `/demo.html` is an anonymous interactive preview with clearly labeled fictional scores, a deterministic sample-serving nutrition calculator, and a local routine checklist. It does not call private APIs, wearable services or a model, and it does not persist data. It is not a live AI analysis. The root redirects anonymous/non-owner visitors here; the owner can still open the existing workspace. Before making hosting public, configure the server-only `HEALTH_APP_OWNER_EMAIL` to the verified owner's sign-in email. All health/model/MCP data operations call `identity()`, which rejects other signed-in users when this guard is configured. This prevents public visitors from viewing personal records or spending the owner's model quota. Keep the encryption key unchanged. `node tests/public-preview.test.cjs` checks the guard and preview interactions.
+
+## Oura sync diagnostics
+
+Sync errors now use allowlisted classifications (`missing_scopes`, `invalid_token`, and status-only fallbacks). Raw upstream titles, details, credentials and response bodies are never stored or displayed; parsing is bounded to 16 KiB. These classifications reflect the response, not a claim that reauthorization will fix an endpoint. A refresh-lock response is a temporary `refreshing` state: the remaining cascade stops, cached health data is retained, and retries are held for one minute. The existing foreground timer or a later manual refresh can retry. The UI names unresolved metrics, including failures outside the latest partial sync, instead of implying the whole app failed.
+
+Run `node tests/oura-errors.test.cjs` and `node tests/sync.test.cjs`. This local diagnostic improvement does not change OAuth scopes or fix a provider-side Resilience access restriction. Production still requires a separately authorized deployment before it can capture classified errors.
+
+## Choosing dates, times and durations
+
+The private workspace uses scroll wheels for record dates, meal and journal times, workout dates, exercise durations, and between-set rest. Medication reminders retain their own inline hour/minute wheels. Settings change only after confirmation. The existing check-in, reminder, time-zone and storage behavior is unchanged. Workout rep counts can still be entered as text.
+
+## Report coverage calendar (Milestone 3 iteration)
+
+Morning, weekly and monthly reports now show a per-day record-presence calendar. Select a date to see whether a sleep score, readiness score, steps, a meal log and weight are available, then open that date in the data view. Missing values are not zeroes; actual zero steps remain recorded. Presence is not a health rating, a complete-day guarantee or a live-sync claim. The calendar does not force Oura uploads or ask users to fill every day. It uses the authenticated report payload with no extra requests or browser persistence. English and Chinese share the same component.
+
+Validation: `node tests/report-coverage.test.cjs` and `node tests/reports.test.cjs`. These automated tests use synthetic fixtures, not participant results. The update is implemented locally; publication and live-account verification are separate steps.
 
 ## Interface languages
 
@@ -185,3 +201,9 @@ The portable build runs Vinext directly without a host `timeout` command. The ma
 Cycle records are stored in the encrypted journal table using a separate per-user, per-day ID namespace. GET/POST/DELETE /api/cycle supports independent reading, updates and deletion; no database migration is needed. The chat context includes up to 180 cycle records and the latest timestamped heart-rate sample. Calendar predictions require three actual start dates and are suppressed for variable or unsupported intervals; no ovulation prediction is made.
 
 Opening or returning to the app requests recent Oura data (7 days after the first sync). Manual sync retains the selected historical range. While visible, heart rate, daily stress and activity refresh every two minutes. Repeated foreground events are coalesced for 45 seconds, concurrent refreshes are blocked, and Oura Retry-After is honored. Pressure is presented as daily stress totals, never a real-time feed.
+
+### Local conversational flow improvements (not deployed)
+- Home offers an optional, session-only check-in (feeling, food/movement, available time). It prepares an editable chat draft; it neither sends automatically nor writes a health journal entry.
+- Chat carries the viewed date, uses topic-aware follow-up drafts, and explicitly separates missing/current records, user reports, and uncompleted plans. Existing chat provider and privacy controls remain unchanged.
+- Meal/workout plan pages offer targeted adaptation drafts without silently replacing the saved seven-day plan. Suggestions still require the existing configured model; no new API credentials were created.
+- Synthetic UI/route tests do not establish clinical safety or model response quality. No live health-data prompt was sent for this change. Native browser QA was attempted but the browser detached; full authenticated UI and real response verification remain pending.

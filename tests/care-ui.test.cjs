@@ -32,7 +32,21 @@ async function run(english){
  document.getElementById('care-sensitivity').value='2';await document.getElementById('care-sensitivity').onchange();await tick();assert.equal(snap.settings.sensitivity,'sensitive');
  const dateSlider=document.getElementById('control-date-slider');assert.equal(dateSlider.value,'6');dateSlider.value='0';dateSlider.oninput();assert.equal(document.querySelector('.control-dial-copy strong').textContent,'60');document.querySelector('[data-care="metric"][data-metric="sleep"]').click();assert.equal(document.querySelector('.control-dial-copy strong').textContent,'70');assert.equal(document.querySelector('.care-planet'),null);
  document.querySelector('[data-care="slide"][data-direction="1"]').click();assert.equal(document.getElementById('care-rail').lastScroll,280);
- document.querySelector('[data-care="edit-med"]').click();assert.equal(document.getElementById('care-med-name').value,medication.name);document.querySelectorAll('[name="care-weekday"]').forEach(el=>el.checked=true);document.getElementById('care-med-name').value='Updated by user';document.getElementById('care-med-form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));await tick();await tick();assert.equal(snap.medications[0].name,'Updated by user');
+ document.querySelector('[data-care="edit-med"]').click();assert.equal(document.getElementById('care-med-name').value,medication.name);document.querySelectorAll('[name="care-weekday"]').forEach(el=>el.checked=true);document.getElementById('care-med-name').value='Updated by user';
+ const times=()=>document.getElementById('care-med-time-list');
+ assert.equal(times().querySelector('.care-time-chip').textContent,'08:00');
+ times().querySelector('.care-time-chip').click();
+ const hours=times().querySelector('[data-part="hour"]'),minutes=times().querySelector('[data-part="minute"]');
+ assert.equal(hours.getAttribute('aria-valuenow'),'8');
+ minutes.scrollTop=25*44;minutes.dispatchEvent(new window.Event('scroll'));
+ hours.querySelector('[data-value="9"]').click();
+ assert.equal(times().querySelector('.care-time-chip').textContent,'09:25');
+ document.querySelector('[data-time-action="add"]').click();
+ assert.ok(times().querySelector('[data-i="1"][aria-expanded="true"]'));
+ const eveningMinutes=times().querySelector('[data-part="minute"]');
+ const key=new window.Event('keydown',{bubbles:true,cancelable:true});Object.defineProperty(key,'key',{value:'ArrowDown'});eveningMinutes.dispatchEvent(key);
+ assert.equal(times().querySelector('[data-time-action="edit"][data-i="1"]').textContent,'20:01');
+ document.getElementById('care-med-form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));await tick();await tick();assert.equal(snap.medications[0].name,'Updated by user');assert.deepEqual(snap.medications[0].times,['09:25','20:01']);
  if(english){const txt=document.getElementById('care-home').textContent+document.getElementById('care').textContent;assert.equal(/\p{Script=Han}/u.test(txt),false,'English care workspace is fully translated');}
 }
 (async()=>{await run(false);await run(true);console.log('Passed: Chinese/English care workspace; navigation, escaped data, medication check-in/edit, weekly plan generation/day selection/completion, sensitivity, actual-date score scrubbing, metric switching and horizontal controls.');})().catch(e=>{console.error(e);process.exit(1)});

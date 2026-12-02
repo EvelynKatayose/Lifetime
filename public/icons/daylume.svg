@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="field" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f0faf2"/><stop offset="1" stop-color="#cbe8e3"/></linearGradient>
+    <linearGradient id="water" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#33877f"/><stop offset="1" stop-color="#155450"/></linearGradient>
+    <clipPath id="disk"><circle cx="256" cy="256" r="139"/></clipPath>
+  </defs>
+  <path fill="url(#field)" d="M0 0h512v512H0z"/>
+  <circle cx="256" cy="256" r="139" fill="#f9fdf9"/>
+  <g clip-path="url(#disk)">
+    <circle cx="258" cy="224" r="43" fill="#eeb775"/>
+    <path d="M110 293c63-49 101-51 160-29 58 23 93 17 137-20v164H110Z" fill="#70a9a0"/>
+    <path d="M105 319c66-6 110-28 168-31 52-3 89 9 137 29v90H105Z" fill="url(#water)"/>
+  </g>
+  <circle cx="256" cy="256" r="139" fill="none" stroke="#256d67" stroke-opacity=".13" stroke-width="2"/>
+</svg>

@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript'),assert=require('node:assert/strict');
-function load(file){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:()=>({})});return exports;}
+function load(file){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:name=>name==='./report-coverage'?load('lib/report-coverage.ts'):({})});return exports;}
 const {summarizeReport}=load('lib/reports.ts'),{validateNutrition}=load('lib/nutrition.ts');
 assert.throws(()=>validateNutrition({kcal:-1,protein:2,carbs:3,fat:4}));
 const notes=[{time:'2026-10-16T15:00:00Z',kind:'meal',nutrition:{kcal:500,protein:30,carbs:50,fat:20}},{time:'2026-10-16T12:00:00Z',weight:60},{time:'2026-10-10T12:00:00Z',weight:61}];
